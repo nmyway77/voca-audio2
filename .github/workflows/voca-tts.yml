@@ -1,0 +1,43 @@
+name: VOCA 녹음 (무료 — Kokoro 영어 · MeloTTS 한국어)
+on:
+  push:
+    paths: ['jobs/*.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: voca-tts
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'   # seoro-audio2 tts-free 와 같음 (3.10 Kokoro 빈 소리 · 3.12 MeloTTS 설치 실패)
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/kokoro
+            ~/.cache/huggingface
+            ~/.cache/pip
+          key: voca-tts-v1
+      - name: 프로그램 설치
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          pip install -q 'onnxruntime>=1.29' 'kokoro-onnx>=0.6.1' soundfile numpy
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q git+https://github.com/myshell-ai/MeloTTS.git
+          python -m unidic download
+      - name: 녹음
+        id: rec
+        run: |
+          git config user.name "voca-tts"
+          git config user.email "voca-tts@users.noreply.github.com"
+          python3 tools/voca_tts.py
+      - name: 남은 요청이 있으면 다시 실행
+        if: steps.rec.outputs.left != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run voca-tts.yml -R ${{ github.repository }}
