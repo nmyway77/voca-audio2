@@ -1,0 +1,26 @@
+name: 음원 10단어 조각으로 자르기
+on:
+  push:
+    paths: ['tools/chunk.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: voca-tts
+jobs:
+  chunk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 프로그램 설치
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          pip install -q soundfile numpy
+      - name: 자르기
+        run: |
+          git config user.name "voca-tts"
+          git config user.email "voca-tts@users.noreply.github.com"
+          python3 tools/chunk.py

@@ -61,6 +61,7 @@ if __name__=='__main__':
             print('!!',n,e); bad+=1; shutil.move(jf,'jobs/failed_'+os.path.basename(jf)); push(f'{n} 녹음 실패 기록 [skip ci]'); continue
         words=[{'w':w,'en':ce[i],'kr':ck[i]} for i,w in enumerate(J['en'])]
         json.dump({'book':J['book'],'unit':J['unit'],'engine':'kokoro af_heart / melo KR','words':words},open(f'audio/{n}.json','w',encoding='utf-8'),ensure_ascii=False)
+        import chunk; chunk.split(n)   # 2026-12-01: 10단어 조각으로 바로 자름 (첫 소리 빨리)
         shutil.move(jf,'jobs/done/'+os.path.basename(jf)); push(f'{n} 녹음 ({len(words)}단어) [skip ci]')
         print(f'ok {n} {len(words)}단어 영어{ce[-1][1]:.0f}초 뜻{ck[-1][1]:.0f}초 ({time.time()-t:.0f}초 걸림)',flush=True)
     left=glob.glob('jobs/*.json'); print('남은 요청',len(left),'실패',bad)
