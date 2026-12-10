@@ -57,7 +57,7 @@ if __name__=='__main__':
         J=json.load(open(jf,encoding='utf-8')); n=f"{J['book']}_u{int(J['unit']):02d}"; t=time.time()
         try:
             ce=track(J['en'],'en',f'audio/{n}_en.mp3'); ck=track(J['kr'],'kr',f'audio/{n}_kr.mp3')
-        except RuntimeError as e:
+        except Exception as e:   # 2026-12-10: 못 읽는 글자(+ 등)로 엔진이 멈춰도 그 강만 실패로 기록하고 계속
             print('!!',n,e); bad+=1; shutil.move(jf,'jobs/failed_'+os.path.basename(jf)); push(f'{n} 녹음 실패 기록 [skip ci]'); continue
         words=[{'w':w,'en':ce[i],'kr':ck[i]} for i,w in enumerate(J['en'])]
         json.dump({'book':J['book'],'unit':J['unit'],'engine':'kokoro af_heart / melo KR','words':words},open(f'audio/{n}.json','w',encoding='utf-8'),ensure_ascii=False)
