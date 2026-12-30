@@ -27,7 +27,7 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
           pip install -q 'onnxruntime>=1.29' 'kokoro-onnx>=0.6.1' soundfile numpy
-          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q 'torch==2.8.0' 'torchaudio==2.8.0' --index-url https://download.pytorch.org/whl/cpu   # 2026-12-30 고정: 새 torch 에서 torch.jit.script 가 없어져 MeloTTS 가 멈춤
           pip install -q git+https://github.com/myshell-ai/MeloTTS.git
           python -m unidic download
       - name: 녹음
