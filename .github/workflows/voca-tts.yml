@@ -1,4 +1,4 @@
-name: VOCA 녹음 (무료 — Kokoro 영어 · MeloTTS 한국어)
+name: VOCA 녹음 (무료 — Kokoro 영어 · 여자 1 한국어)
 on:
   push:
     paths: ['jobs/*.json']
@@ -20,16 +20,13 @@ jobs:
         with:
           path: |
             ~/.cache/kokoro
-            ~/.cache/huggingface
+            ~/.cache/krvoice
             ~/.cache/pip
-          key: voca-tts-v1
+          key: voca-tts-v2
       - name: 프로그램 설치
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
-          pip install -q 'onnxruntime>=1.29' 'kokoro-onnx>=0.6.1' soundfile numpy
-          pip install -q 'torch==2.8.0' 'torchaudio==2.8.0' --index-url https://download.pytorch.org/whl/cpu   # 2026-12-30 고정: 새 torch 에서 torch.jit.script 가 없어져 MeloTTS 가 멈춤
-          pip install -q git+https://github.com/myshell-ai/MeloTTS.git
-          python -m unidic download
+          pip install -q 'onnxruntime>=1.29' 'kokoro-onnx>=0.6.1' soundfile numpy 'sherpa-onnx==2.0.4' librosa
       - name: 녹음
         id: rec
         run: |

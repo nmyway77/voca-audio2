@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """깃허브 Actions 에서 실행 (2026-11-28): jobs/*.json (강 하나씩) → audio/<책>_uNN_en.mp3 · _kr.mp3 · .json(단어별 구간)
-영어 = Kokoro-82M Heart(af_heart), 한국어 뜻 = MeloTTS Korean. seoro-audio2 tools/tts_free.py 와 같은 엔진·같은 검사.
+영어 = Kokoro-82M Heart(af_heart), 한국어 뜻 = 여자 1(kr_voice.py, 2027-01-02 부터). seoro-audio2 tools/tts_free.py 와 같은 엔진·같은 검사.
 요청 형식: {"book":"voca0505_4","unit":1,"en":["aback",...],"kr":["뒤로, 후방으로",...]}
 시간 한도(기본 270분) 안에서 강마다 끝나는 대로 커밋·푸시하고, 남은 요청이 있으면 스스로 다시 실행을 건다."""
 import os,re,json,glob,time,shutil,subprocess,urllib.request
@@ -16,16 +16,12 @@ def kokoro():
             if not os.path.exists(p): urllib.request.urlretrieve(KURL+f,p+'.part'); os.replace(p+'.part',p)
         from kokoro_onnx import Kokoro; _E['k']=Kokoro(*[os.path.join(KDIR,f) for f in KFILES])
     return _E['k']
-def melo():
-    if 'm' not in _E:
-        from melo.api import TTS; m=TTS(language='KR',device='cpu'); _E['m']=(m,m.hps.data.spk2id['KR'])
-    return _E['m']
 def trim(a,sr):
     nz=np.flatnonzero(np.abs(a)>0.01)
     return a[max(0,nz[0]-int(.03*sr)):min(len(a),nz[-1]+int(.06*sr))] if len(nz) else a
 def synth(line,kind):
     if kind=='kr':
-        m,spk=melo(); a=m.tts_to_file(line,spk,None,speed=1.0,quiet=True); return trim(np.asarray(a,dtype=np.float32),m.hps.data.sampling_rate),m.hps.data.sampling_rate
+        import kr_voice; a,r,q=kr_voice.synth(line); return a,r   # 2027-01-02 여자 1 (Supertonic 3)
     a,sr=kokoro().create(line,voice='af_heart',speed=1.0,lang='en-us'); a=trim(np.asarray(a,dtype=np.float32),sr)
     nl=len(re.sub(r'[^0-9A-Za-z]','',line)); d=len(a)/sr
     if nl>=8 and d>0 and nl/d>20:
@@ -60,7 +56,7 @@ if __name__=='__main__':
         except Exception as e:   # 2026-12-10: 못 읽는 글자(+ 등)로 엔진이 멈춰도 그 강만 실패로 기록하고 계속
             print('!!',n,e); bad+=1; shutil.move(jf,'jobs/failed_'+os.path.basename(jf)); push(f'{n} 녹음 실패 기록 [skip ci]'); continue
         words=[{'w':w,'en':ce[i],'kr':ck[i]} for i,w in enumerate(J['en'])]
-        json.dump({'book':J['book'],'unit':J['unit'],'engine':'kokoro af_heart / melo KR','words':words},open(f'audio/{n}.json','w',encoding='utf-8'),ensure_ascii=False)
+        json.dump({'book':J['book'],'unit':J['unit'],'engine':'kokoro af_heart / supertonic3 여자1','words':words},open(f'audio/{n}.json','w',encoding='utf-8'),ensure_ascii=False)
         import chunk; chunk.split(n)   # 2026-12-01: 10단어 조각으로 바로 자름 (첫 소리 빨리)
         shutil.move(jf,'jobs/done/'+os.path.basename(jf)); push(f'{n} 녹음 ({len(words)}단어) [skip ci]')
         print(f'ok {n} {len(words)}단어 영어{ce[-1][1]:.0f}초 뜻{ck[-1][1]:.0f}초 ({time.time()-t:.0f}초 걸림)',flush=True)
