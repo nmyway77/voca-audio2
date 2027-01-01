@@ -35,12 +35,12 @@ def unit(J):
     return n,len(K),len(low)
 if __name__=='__main__':
     os.makedirs('kr_check',exist_ok=True); bad=0; k=0
-    for i,jf in enumerate(sorted(glob.glob('jobs_kr/*.json'))):
+    for i,jf in enumerate(sorted(glob.glob('jobs_kr/*.json'),key=lambda f:('wordmaster_complete' not in f,f))):
         if i%SN!=SH: continue
         if time.time()-T0>BUDGET: break
         t=time.time()
         try: n,c,l=unit(json.load(open(jf,encoding='utf-8')))
         except Exception as e: print('!!',jf,e,flush=True); bad+=1; shutil.move(jf,'kr_check/failed_'+os.path.basename(jf)); continue
         os.remove(jf); k+=1; print(f'ok {n} {c}단어 확인필요 {l} ({time.time()-t:.0f}초)',flush=True)
-        if k%8==0: push(f'뜻 다시 녹음 {SH+1}/{SN} ({k}강) [skip ci]')
+        if k%4==0: push(f'뜻 다시 녹음 {SH+1}/{SN} ({k}강) [skip ci]')
     push(f'뜻 다시 녹음 {SH+1}/{SN} 끝 ({k}강) [skip ci]'); print('끝',k,'실패',bad)
