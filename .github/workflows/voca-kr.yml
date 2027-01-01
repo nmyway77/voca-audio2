@@ -1,11 +1,11 @@
 name: 한국어 뜻 다시 녹음 (여자 1)
 on:
   push:
-    paths: ['jobs_kr/*.json']
+    paths: ['jobs_kr2/*.json']
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: voca-kr
+concurrency: voca-kr2
 jobs:
   kr:
     runs-on: ubuntu-latest
@@ -22,7 +22,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /tools/
-            /jobs_kr/
+            /jobs_kr2/
             /kr_check/
             /audio/*.json
       - uses: actions/setup-python@v5
@@ -43,7 +43,7 @@ jobs:
         run: |
           git config user.name "voca-tts"
           git config user.email "voca-tts@users.noreply.github.com"
-          python3 tools/voca_kr.py 2>&1 | grep -vE 'resampler|_sample_rate|^$|offline-stream'; exit ${PIPESTATUS[0]}
+          python3 tools/voca_kr2.py 2>&1 | grep -vE 'resampler|_sample_rate|^$|offline-stream'; exit ${PIPESTATUS[0]}
   again:
     needs: kr
     if: always()
@@ -56,5 +56,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          n=$(gh api "repos/${{ github.repository }}/git/trees/main?recursive=1" -q '[.tree[]|select(.path|startswith("jobs_kr/"))|select(.type=="blob")]|length' || echo 0)
+          n=$(gh api "repos/${{ github.repository }}/git/trees/main?recursive=1" -q '[.tree[]|select(.path|startswith("jobs_kr2/"))|select(.type=="blob")]|length' || echo 0)
           echo "남은 요청 $n"; if [ "$n" -gt 0 ] && [ "${{ github.run_number }}" -lt 40 ]; then gh workflow run voca-kr.yml -R ${{ github.repository }}; fi
